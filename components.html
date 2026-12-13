@@ -18,8 +18,10 @@
 
 <p>The Pico W is the brain of the project. It runs MicroPython, reads the microphone through one of its analog-to-digital converter (ADC) pins, and sends color data to the LED strip through a digital pin. It sits on a breadboard kit that breaks out every pin with a label, which made wiring easier. It is powered and programmed over USB.</p>
 
-<img src="pico-board.jpg" alt="The Pico W mounted on the breadboard kit with jumper wires attached." width="300">
-<img src="wiring-closeup.jpg" alt="Close-up of the wiring on the breadboard kit." width="300">
+<div style="position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden;">
+  <img src="pico-board.jpg" alt="The Pico W mounted on the breadboard kit with jumper wires attached." style="position: absolute; top: 50%; left: 50%; width: 75%; max-width: none; transform: translate(-50%, -50%) rotate(90deg);">
+</div>
+<img src="wiring-closeup.jpg" alt="Close-up of the wiring on the breadboard kit." width="700">
 
 <p>Wiring:</p>
 <ul>
@@ -37,9 +39,9 @@
 
 <img src="mic-front.jpg" alt="Front of the microphone board, labeled VCC 2.4 to 5.5 V, adjustable gain." width="300">
 <img src="mic-back.jpg" alt="Back of the microphone board showing the MAX4466 chip and the gain knob." width="300">
-<img src="mic-hookup.jpg" alt="The microphone connected to the Pico with alligator clips." width="300">
+<img src="mic-hookup.jpg" alt="The microphone connected to the Pico with alligator clips." width="700">
 
-<p>To test it, we printed the mic reading as a percentage and watched Thonny's plotter. When it is quiet the value stays around 50 (the middle point), and when we clap the plot spikes.</p>
+<p>To test it, we printed the mic reading as a percentage and watched Thonny's plotter. When it is quiet the value stays around 50 (the middle point), and when we knock the plot spikes.</p>
 
 <pre><code>from machine import ADC
 import time
@@ -50,7 +52,6 @@ while True:
     time.sleep_ms(100)
 </code></pre>
 
-<video src="mic-test-1.mp4" controls width="470"></video>
 <video src="mic-test-2.mp4" controls width="470"></video>
 
 <h2>LED strip (addressable, 30 LEDs)</h2>
