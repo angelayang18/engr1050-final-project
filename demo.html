@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Final demo</title>
+  <title>Sound-Reactive LED Volume Meter: Final demo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,11 +12,52 @@
 
 <h1>Final demo</h1>
 
-<p>When the program starts, the Pico reads the arm's angle about 20 times a second and sets the fan's power in proportion to how far the arm is from 45 degrees. Success looks like the arm rising on its own and staying near 45 degrees with nobody touching it.</p>
+<p>Our final device is a real-time volume meter. Every loop, the Pico records the microphone for 50 ms and keeps track of the lowest and highest readings. The gap between them (the peak-to-peak amplitude) tells us how loud the sound is. We use that gap instead of the raw reading because the mic's resting value is always around the middle, even in silence, so only the size of the swing shows the volume. We scale the loudness to a value from 0 to 100, then turn it into a number of LEDs to light (a 50% swing fills all 30). The strip shows that many green LEDs and turns off the rest, so the bar rises and falls with the sound.</p>
 
-<!-- To add a video, upload the .mp4 to the media folder and put its name in src.
-     Or upload it to YouTube as Unlisted, click Share, then Embed, and paste that code here instead. -->
-<video src="media/final-demo.mp4" controls width="560"></video>
+<video src="media/demo-1.mp4" controls width="470"></video>
+<video src="media/demo-2.mp4" controls width="470"></video>
+
+<p>Louder sound lights more of the strip (left); quieter sound lights fewer LEDs (right).</p>
+
+<img src="media/overview-green.jpg" alt="Most of the strip lit green during a loud sound." width="300">
+<img src="media/demo-quieter.jpg" alt="Only part of the strip lit green during a quieter sound." width="300">
+
+<h2>Code</h2>
+
+<p>Full file: <a href="code/volume_meter.py">volume_meter.py</a></p>
+
+<pre><code>from machine import ADC, Pin
+import neopixel
+import time
+
+mic = ADC(26)                        # mic output on GP26 (ADC0)
+np = neopixel.NeoPixel(Pin(16), 30)  # 30-LED strip on GP16
+
+while True:
+    # listen for 50 ms and measure the swing
+    lo, hi = 65535, 0
+    start = time.ticks_ms()
+    while time.ticks_diff(time.ticks_ms(), start) &lt; 50:
+        v = mic.read_u16()
+        lo = min(lo, v)
+        hi = max(hi, v)
+    loudness = (hi - lo) * 100 // 65535   # 0-100
+
+    # turn loudness into number of LEDs lit
+    n = min(30, loudness * 30 // 50)
+    for i in range(30):
+        np[i] = (0, 40, 0) if i &lt; n else (0, 0, 0)
+    np.write()
+
+    print(loudness, n)
+</code></pre>
+
+<h2>Next steps</h2>
+
+<ul>
+  <li>Use an FFT to split the sound into bass, mid, and treble and give each band its own color.</li>
+  <li>Add a color gradient so loud sounds show up red at the top of the bar.</li>
+</ul>
 
 </body>
 </html>

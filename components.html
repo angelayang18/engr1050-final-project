@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Components</title>
+  <title>Sound-Reactive LED Volume Meter: Components</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,18 +12,65 @@
 
 <h1>Components</h1>
 
-<h2>Potentiometer angle sensor</h2>
+<p>We tested each part on its own before putting them together. Here is each part and how we checked that it worked.</p>
 
-<p>A potentiometer at the pivot measures the arm's angle. The Pico reads it on pin GP26 as a number from 0 to 65535. We recorded the reading with the arm at 0 and at 90 degrees, and convert between the two. To test it, we held the arm at -60, 0, and 60 degrees and checked the angle printed in Thonny.</p>
+<h2>Raspberry Pi Pico W and breadboard kit</h2>
 
-<img src="media/pot-mount.jpg" alt="The stand clamped under a lab bench with the arm hanging free." width="300">
-<img src="media/pot-wire-signal.jpg" alt="A jumper from the potentiometer's center pin to GP26." width="300">
+<p>The Pico W is the brain of the project. It runs MicroPython, reads the microphone through one of its analog-to-digital converter (ADC) pins, and sends color data to the LED strip through a digital pin. It sits on a breadboard kit that breaks out every pin with a label, which made wiring easier. It is powered and programmed over USB.</p>
 
-<h2>Transistor switch</h2>
+<img src="media/pico-board.jpg" alt="The Pico W mounted on the breadboard kit with jumper wires attached." width="300">
+<img src="media/wiring-closeup.jpg" alt="Close-up of the wiring on the breadboard kit." width="300">
 
-<p>The motor needs more current than a Pico pin can supply, so a transistor switches it on and off for the Pico. We tested the transistor on an LED first: the LED blinks once a second, driven only through the transistor.</p>
+<p>Wiring:</p>
+<ul>
+  <li>Mic OUT (yellow) to GP26 (ADC0)</li>
+  <li>Mic VCC (red) to 3V3</li>
+  <li>Mic GND (black) to GND</li>
+  <li>LED strip data (white) to GP16</li>
+  <li>LED strip 5V (red) to VBUS (5V from USB)</li>
+  <li>LED strip GND (black) to GND</li>
+</ul>
 
-<img src="media/transistor-step3-led.jpg" alt="The transistor test circuit, with the LED between the emitter and the negative rail." width="400">
+<h2>Microphone: Adafruit MAX4466 electret mic amplifier</h2>
+
+<p>This is a small electret microphone with a built-in amplifier. It runs on 2.4 to 5.5 V and has a gain knob on the back, so the sensitivity can be turned up or down with a small screwdriver. We power it from 3.3 V so its output never goes above what the Pico's ADC can read. Its output is an analog voltage that sits at about half the supply voltage when it is quiet and swings above and below that when there is sound.</p>
+
+<img src="media/mic-front.jpg" alt="Front of the microphone board, labeled VCC 2.4 to 5.5 V, adjustable gain." width="300">
+<img src="media/mic-back.jpg" alt="Back of the microphone board showing the MAX4466 chip and the gain knob." width="300">
+<img src="media/mic-hookup.jpg" alt="The microphone connected to the Pico with alligator clips." width="300">
+
+<p>To test it, we printed the mic reading as a percentage and watched Thonny's plotter. When it is quiet the value stays around 50 (the middle point), and when we clap the plot spikes.</p>
+
+<pre><code>from machine import ADC
+import time
+
+mic = ADC(26)
+while True:
+    print(round(mic.read_u16() * 100 / 65535))
+    time.sleep_ms(100)
+</code></pre>
+
+<video src="media/mic-test-1.mp4" controls width="470"></video>
+<video src="media/mic-test-2.mp4" controls width="470"></video>
+
+<h2>LED strip (addressable, 30 LEDs)</h2>
+
+<p>This is an addressable RGB LED strip (NeoPixel style), which means every LED can be given its own color through a single data wire. We connected it with alligator clips: red for power, black for ground, and white for data. MicroPython's built-in neopixel library handles the timing.</p>
+
+<img src="media/strip-leads.jpg" alt="The LED strip's red, white, and black alligator clip leads." width="300">
+
+<p>To test it, we set all 30 LEDs to dim blue to check the wiring and confirm every LED worked. Our first test used Pin(0) and the strip did not light, because the data wire was actually plugged into GP16. Changing it to Pin(16) fixed it.</p>
+
+<pre><code>from machine import Pin
+import neopixel
+
+np = neopixel.NeoPixel(Pin(16), 30)
+for i in range(30):
+    np[i] = (0, 0, 40)   # dim blue
+np.write()
+</code></pre>
+
+<img src="media/strip-test-blue.jpg" alt="The full LED strip lit dim blue by the test code." width="470">
 
 </body>
 </html>
