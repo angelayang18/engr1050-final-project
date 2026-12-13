@@ -14,17 +14,17 @@
 
 <p>Our final device is a real-time volume meter. Every loop, the Pico records the microphone for 50 ms and keeps track of the lowest and highest readings. The gap between them (the peak-to-peak amplitude) tells us how loud the sound is. We use that gap instead of the raw reading because the mic's resting value is always around the middle, even in silence, so only the size of the swing shows the volume. We scale the loudness to a value from 0 to 100, then turn it into a number of LEDs to light (a 50% swing fills all 30). The strip shows that many green LEDs and turns off the rest, so the bar rises and falls with the sound.</p>
 
-<video src="media/demo-1.mp4" controls width="470"></video>
-<video src="media/demo-2.mp4" controls width="470"></video>
+<video src="demo-1.mp4" controls width="470"></video>
+<video src="demo-2.mp4" controls width="470"></video>
 
 <p>Louder sound lights more of the strip (left); quieter sound lights fewer LEDs (right).</p>
 
-<img src="media/overview-green.jpg" alt="Most of the strip lit green during a loud sound." width="300">
-<img src="media/demo-quieter.jpg" alt="Only part of the strip lit green during a quieter sound." width="300">
+<img src="overview-green.jpg" alt="Most of the strip lit green during a loud sound." width="300">
+<img src="demo-quieter.jpg" alt="Only part of the strip lit green during a quieter sound." width="300">
 
 <h2>Code</h2>
 
-<p>Full file: <a href="code/volume_meter.py">volume_meter.py</a></p>
+<p>Full file: <a href="volume_meter.py">volume_meter.py</a></p>
 
 <pre><code>from machine import ADC, Pin
 import neopixel
